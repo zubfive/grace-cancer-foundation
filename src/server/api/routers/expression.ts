@@ -54,6 +54,12 @@ export const expressionRouter = createTRPCRouter({
       .limit(50);
   }),
 
+  // Total number of expressions — getAll is capped at 50 rows, so its length
+  // can't be used as a supporter count.
+  getCount: publicProcedure.query(async ({ ctx }) => {
+    return ctx.db.$count(expressions);
+  }),
+
   update: publicProcedure
     .input(
       z.object({

@@ -26,6 +26,10 @@ export default function ExpressPage() {
     refetchInterval: 5000,
   });
 
+  const { data: supporterCount } = api.expression.getCount.useQuery(undefined, {
+    refetchInterval: 5000,
+  });
+
   const expressionsRef = useRef(expressions);
   expressionsRef.current = expressions;
 
@@ -38,6 +42,7 @@ export default function ExpressPage() {
       setAmount("");
       setError("");
       void utils.expression.getAll.invalidate();
+      void utils.expression.getCount.invalidate();
       setOrganisation("");
       setTimeout(() => setSuccess(false), 4000);
     },
@@ -315,7 +320,7 @@ export default function ExpressPage() {
                     Live Expressions
                   </p>
                   <p className="text-[10px] text-gray-400">
-                    {expressions?.length ?? 0} supporters
+                    {supporterCount ?? expressions?.length ?? 0} supporters
                   </p>
                 </div>
               </div>
@@ -404,7 +409,7 @@ export default function ExpressPage() {
               </span>
             </div>
             <span className="text-sm font-medium text-[var(--color-navy)]">
-              {expressions?.length ?? 0} Expressions
+              {supporterCount ?? expressions?.length ?? 0} Expressions
             </span>
           </button>
         )}
