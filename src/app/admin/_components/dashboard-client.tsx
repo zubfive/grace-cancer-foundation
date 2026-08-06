@@ -58,7 +58,7 @@ export function DashboardClient({ data }: { data: Expression[] }) {
       email: e.email,
       phone: e.phone,
       amount: String(e.amount),
-      organisation: e.organisation || "",
+      organisation: e.organisation ?? "",
     });
   }
 
