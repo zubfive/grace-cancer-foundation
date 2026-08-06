@@ -14,7 +14,7 @@ export const expressionRouter = createTRPCRouter({
         email: z.string().email("Invalid email"),
         phone: z.string().min(10, "Invalid phone number"),
         amount: z.number().min(1000, "Minimum amount is ₹1,000"),
-        organisation: z.string().optional(),
+        organisation: z.string().nullable().optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -35,7 +35,7 @@ export const expressionRouter = createTRPCRouter({
         to: input.email,
         name: input.name,
         amount: input.amount,
-        organisation: input.organisation,
+        organisation: input.organisation ?? undefined,
       }).catch((err) => console.error("[Email] Failed to send expression email:", err));
 
       return { success: true };
@@ -48,6 +48,7 @@ export const expressionRouter = createTRPCRouter({
         name: expressions.name,
         amount: expressions.amount,
         createdAt: expressions.createdAt,
+        organisation: expressions.organisation ?? undefined,
       })
       .from(expressions)
       .orderBy(desc(expressions.createdAt))
@@ -68,6 +69,7 @@ export const expressionRouter = createTRPCRouter({
         email: z.string().email("Invalid email"),
         phone: z.string().min(10, "Invalid phone number"),
         amount: z.number().min(1000, "Minimum amount is ₹1,000"),
+        organisation: z.string().nullable().optional(),   
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -78,6 +80,7 @@ export const expressionRouter = createTRPCRouter({
           email: input.email,
           phone: input.phone,
           amount: input.amount,
+          organisation: input.organisation ?? null,
         })
         .where(eq(expressions.id, input.id));
       return { success: true };

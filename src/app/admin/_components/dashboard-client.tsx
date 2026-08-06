@@ -9,6 +9,7 @@ type Expression = {
   email: string;
   phone: string;
   amount: number;
+  organisation: string | null;
   createdAt: Date;
 };
 
@@ -28,14 +29,14 @@ export function DashboardClient({ data }: { data: Expression[] }) {
   const [amountMax, setAmountMax] = useState("");
   const [editTarget, setEditTarget] = useState<Expression | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Expression | null>(null);
-  const [editForm, setEditForm] = useState({ name: "", email: "", phone: "", amount: "" });
+  const [editForm, setEditForm] = useState({ name: "", email: "", phone: "", amount: "", organisation: "" });
 
   const updateMutation = api.expression.update.useMutation({
     onSuccess: (_, vars) => {
       setRows((prev) =>
         prev.map((r) =>
           r.id === vars.id
-            ? { ...r, name: vars.name, email: vars.email, phone: vars.phone, amount: vars.amount }
+            ? { ...r, name: vars.name, email: vars.email, phone: vars.phone, amount: vars.amount, organisation: vars.organisation ?? null}
             : r,
         ),
       );
@@ -57,6 +58,7 @@ export function DashboardClient({ data }: { data: Expression[] }) {
       email: e.email,
       phone: e.phone,
       amount: String(e.amount),
+      organisation: e.organisation || "",
     });
   }
 
@@ -68,6 +70,7 @@ export function DashboardClient({ data }: { data: Expression[] }) {
       email: editForm.email,
       phone: editForm.phone,
       amount: Number(editForm.amount),
+      organisation: editForm.organisation,
     });
   }
 
@@ -173,7 +176,7 @@ export function DashboardClient({ data }: { data: Expression[] }) {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-gray-50 bg-gray-50/80 text-left">
-                {["#", "Name", "Email", "Phone", "Amount", "Date", "Actions"].map((h) => (
+                {["#", "Name", "Organisation", "Email", "Phone", "Amount", "Date", "Actions"].map((h) => (
                   <th key={h} className="px-6 py-3 text-xs font-semibold tracking-wide text-gray-400 uppercase">{h}</th>
                 ))}
               </tr>
@@ -181,7 +184,7 @@ export function DashboardClient({ data }: { data: Expression[] }) {
             <tbody className="divide-y divide-gray-50">
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-6 py-16 text-center text-gray-400">
+                  <td colSpan={8} className="px-6 py-16 text-center text-gray-400">
                     {hasFilters ? "No expressions match your filters." : "No expressions yet."}
                   </td>
                 </tr>
@@ -190,6 +193,7 @@ export function DashboardClient({ data }: { data: Expression[] }) {
                 <tr key={e.id} className="transition-colors hover:bg-gray-50/60">
                   <td className="px-6 py-4 text-gray-300">{i + 1}</td>
                   <td className="px-6 py-4 font-medium text-[var(--color-navy)]">{e.name}</td>
+                  <td className="px-6 py-4 text-gray-500">{e.organisation ?? "-"}</td>
                   <td className="px-6 py-4 text-gray-500">{e.email}</td>
                   <td className="px-6 py-4 text-gray-500">{e.phone}</td>
                   <td className="px-6 py-4 font-semibold text-emerald-600">{fmt(e.amount)}</td>
@@ -241,6 +245,7 @@ export function DashboardClient({ data }: { data: Expression[] }) {
             <h3 className="mb-5 text-lg font-semibold text-[var(--color-navy)]">Edit Expression</h3>
             <div className="space-y-4">
               <Field label="Name" value={editForm.name} onChange={(v) => setEditForm((f) => ({ ...f, name: v }))} />
+              <Field label="Organisation" value={editForm.organisation} onChange={(v) => setEditForm((f) => ({ ...f, organisation: v }))} />
               <Field label="Email" type="email" value={editForm.email} onChange={(v) => setEditForm((f) => ({ ...f, email: v }))} />
               <Field label="Phone" value={editForm.phone} onChange={(v) => setEditForm((f) => ({ ...f, phone: v }))} />
               <Field label="Amount (₹)" type="number" value={editForm.amount} onChange={(v) => setEditForm((f) => ({ ...f, amount: v }))} />
